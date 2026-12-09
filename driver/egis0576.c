@@ -42,6 +42,9 @@
 #include "drivers_api.h"
 
 #define EGIS0576_ENROLL_STAGES EGIS_ENROLL_STAGES   /* one source: egis_engine.h */
+/* Frames in a row that must clear the threshold for one press to match
+ * (upstream: 2). 3 = stricter against false accepts, ~35 ms more latency. */
+#define EGIS0576_CONFIRM_FRAMES 3
 /* Enrolment takes the first finger-on frame of a press, and on a press that
  * lands at the edge (which is exactly what the placement steering asks for)
  * that frame is often partial contact: coverage under the gate, refused, and
@@ -170,6 +173,7 @@ struct _FpDeviceEgis0576
    * match. */
   gboolean cand_valid;
   int      cand_score, cand_idx;
+  int      cand_frames;   /* consecutive accepted frames in the current chain */
   guint8   cand_raw[EGIS_IMG];
 
   /* identify: prints in gallery order (borrowed refs), for result mapping */
@@ -682,9 +686,20 @@ match_result (FpDeviceEgis0576 *self, FpiSsm *ssm, const MatchJob *j)
         {
           /* second consecutive frame over the threshold for the same print,
            * and not a byte-identical re-serve */
+          if (j->raw_ok && ++self->cand_frames < EGIS0576_CONFIRM_FRAMES)
+            {
+              /* chain continues: the next frame must differ from this one */
+              fp_dbg ("candidate chain %d/%d (%d)", self->cand_frames,
+                      EGIS0576_CONFIRM_FRAMES, score);
+              self->cand_score = score;
+              memcpy (self->cand_raw, self->frame, EGIS_IMG);
+              capture_next (self, ssm);
+              return;
+            }
           if (j->raw_ok)
             {
-              fp_dbg ("match confirmed by a second frame (%d, %d)", self->cand_score, score);
+              fp_dbg ("match confirmed by %d consecutive frames (last %d, %d)",
+                      EGIS0576_CONFIRM_FRAMES, self->cand_score, score);
               if (self->action == FPI_DEVICE_ACTION_VERIFY)
                 {
                   fpi_device_verify_report (dev, FPI_MATCH_SUCCESS, NULL, NULL);
@@ -706,6 +721,7 @@ match_result (FpDeviceEgis0576 *self, FpiSsm *ssm, const MatchJob *j)
       else
         {
           self->cand_valid = TRUE;
+          self->cand_frames = 1;
           self->cand_score = score;
           self->cand_idx = idx;
           memcpy (self->cand_raw, self->frame, EGIS_IMG);

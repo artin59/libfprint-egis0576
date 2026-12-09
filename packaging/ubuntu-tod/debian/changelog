@@ -1,11 +1,15 @@
-libfprint-egis0576-tod (0.5.1) UNRELEASED; urgency=medium
+libfprint-egis0576-tod (0.5.1+confirm3) UNRELEASED; urgency=medium
 
+  [ PHILIPPDEV5396 ]
   * v0.5.0 with its release build fixed; no driver change.
   * tod-entry.c supplies fpi_device_emulation_mode_enabled, which this ABI
     does not export and the driver calls; without it the module did not
     link. The driver source stays the one submitted upstream.
 
- -- PHILIPPDEV5396 <PHILIPPDEV5396@outlook.de>  Tue, 22 Sep 2026 22:40:00 +0200
+  [ local build ]
+  * Require 3 consecutive matching frames per press (upstream 2).
+
+ -- local build <local@localhost>  Tue, 08 Dec 2026 22:40:15 -0500
 
 libfprint-egis0576-tod (0.5.0) UNRELEASED; urgency=medium
 
