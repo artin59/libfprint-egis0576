@@ -158,7 +158,7 @@ Do not switch to `gabor` or `cleanroom` on this laptop: gabor accepted the thumb
 
 ### Moving to a newer upstream release
 
-Stash the local patch (`git -C ~/fprint-egis/fork stash`), pull (`git -C ~/fprint-egis/fork pull`), then re-apply it with `git -C ~/fprint-egis/fork stash pop` and resolve any conflict. Rebuild as above. Check the release notes for a template-format change, which means enrolling again.
+The local changes live on branch `ubuntu-24.04-flex5` of [artin59/libfprint-egis0576](https://github.com/artin59/libfprint-egis0576), a fork of PHILIPPDEV5396's repo (remote `origin` = upstream, `fork` = your copy). To take a new upstream release: `git -C ~/fprint-egis/fork fetch origin && git -C ~/fprint-egis/fork rebase origin/main`, resolve any conflict, then `git -C ~/fprint-egis/fork push --force-with-lease fork ubuntu-24.04-flex5`. Rebuild as above. Check the release notes for a template-format change, which means enrolling again.
 
 ### Uninstall
 
