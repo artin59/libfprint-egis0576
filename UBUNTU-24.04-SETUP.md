@@ -27,9 +27,9 @@ Three separate problems stood between the sensor and a working login.
 
 1. **No upstream driver.** Ubuntu's libfprint lists `1c7a:0576` under "Known unsupported devices", so fprintd reported "No devices available". There is no vendor Linux driver. The community has reverse-engineered the USB protocol: Animeshz (EH575), Pengu601 (EH576), tsteppy, then PHILIPPDEV5396's fork.
 2. **The default matcher cannot tell fingers apart on this unit.** The community driver ships a clean-room "gabor" matcher by default. It measures ridge flow and spacing, not identity. Here the thumb scored 5,154–5,592 against an accept threshold of 5,000, and the enrolled finger scored 5,727–6,238. The ranges are too close to separate.
-3. **A source install is invisible to Ubuntu's fprintd.** The project's `install.sh` builds a whole libfprint into `/usr/local`. On Ubuntu, fprintd keeps loading `/lib/x86_64-linux-gnu/libfprint-2.so.2`. Ubuntu instead supports drop-in TOD ("Touch OEM Drivers") modules, which is the route used here.
+3. **The generic source install picks the unsafe matcher.** The project's `install.sh` builds a whole libfprint into `/usr/local` with the gabor matcher. Ubuntu's linker searches `/usr/local/lib` before `/lib/x86_64-linux-gnu`, so fprintd does load it, and wrong fingers get accepted. The project's Ubuntu TOD package (used here) builds the vendor matcher instead.
 
-What failed in the earlier attempt was never captured. Points 2 and 3 are the likely causes, inferred from the code and these tests.
+What failed in the earlier attempt was never captured, so its cause is unknown. Point 3 explains only false accepts, not a reader that does nothing.
 
 The sensor's bring-up was never the problem. Init, exposure calibration (`dc_c 0x1f`) and frame capture all worked on the first try.
 
